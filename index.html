@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAQ Tech Admin</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--tx:#14222b;--mu:#5b6b76;--ac:#0e5a78;--ok:#1f7a45;--wa:#a86500;--er:#b3261e;--bd:#d5dce2}
+@media(prefers-color-scheme:dark){:root{--bg:#10171c;--card:#19232a;--tx:#e6edf1;--mu:#93a4af;--ac:#5cb8da;--ok:#58c482;--wa:#e5a03c;--er:#ff7b72;--bd:#2b3942}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px 40px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 2px}
+h2{font-size:17px;margin:0 0 10px}
+p{margin:4px 0;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+input{width:100%;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 8px}
+button{padding:10px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.code{font:700 20px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px}
+.st{font-weight:700}.ok{color:var(--ok)}.wa{color:var(--wa)}.er{color:var(--er)}
+.till{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bd);padding:6px 0}
+.msg{color:var(--er);min-height:20px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot,Timestamp,deleteField} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyB5J7SN3blwNsvfa9niMJl511xBtlcm34M",
+  authDomain: "pos-software-a6d0d.firebaseapp.com",
+  projectId: "pos-software-a6d0d",
+  storageBucket: "pos-software-a6d0d.firebasestorage.app",
+  messagingSenderId: "586672364763",
+  appId: "1:586672364763:web:40fe241dda93bf742880fe"
+});
+const auth = getAuth(app), db = getFirestore(app), DAY = 864e5;
+const $ = id => document.getElementById(id), root = $("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let list = [], unsub = null, err = "";
+
+function newCode() {
+  const A = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ", b = crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(b, x => A[x % A.length]).join("");
+}
+function status(r) {
+  const end = r.paidUntil.toMillis(), now = Date.now();
+  if (now < end) return ["Active", "ok", Math.ceil((end - now) / DAY) + " days left"];
+  if (now < end + 3 * DAY) return ["Grace", "wa", "locks in " + Math.ceil((end + 3 * DAY - now) / DAY) + " days"];
+  return ["Locked", "er", "payment due"];
+}
+function viewLogin() {
+  root.innerHTML = `<h1>KAQ Tech Admin</h1><p>Sign in with the admin Google account.</p>
+  <div class="card"><button class="pri" id="in">Sign in with Google</button><p class="msg">${esc(err)}</p></div>`;
+  $("in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => { err = e.message; viewLogin(); });
+}
+function viewMain(user) {
+  const cards = list.map(r => {
+    const [s, c, note] = status(r), tills = Object.entries(r.tills || {}), used = tills.length;
+    return `<div class="card"><div class="top"><div><h2>${esc(r.name)}</h2><p>${esc(r.ownerEmail)}</p></div><div class="code">${esc(r.id)}</div></div>
+    <p><span class="st ${c}">${s}</span> · ${note} · until ${r.paidUntil.toDate().toLocaleDateString()}</p>
+    <p>Tills: ${used} of ${r.tillsAllowed} in use</p>
+    ${tills.map(([u, t]) => `<div class="till"><span>${esc(t.name || "Till")}</span><button data-a="rm" data-id="${esc(r.id)}" data-u="${esc(u)}">Remove</button></div>`).join("")}
+    <div class="row"><button class="pri" data-a="30" data-id="${esc(r.id)}">Add 30 days</button>
+    <button data-a="tp" data-id="${esc(r.id)}">Tills +1</button>
+    <button data-a="tm" data-id="${esc(r.id)}">Tills −1</button>
+    <button data-a="del" data-id="${esc(r.id)}">Delete</button></div></div>`;
+  }).join("") || `<div class="card"><p>No restaurants yet. Add the first one above.</p></div>`;
+  root.innerHTML = `<div class="top"><h1>Restaurants</h1><button id="out">Sign out</button></div><p>${esc(user.email)}</p>
+  <div class="card"><h2>Add restaurant</h2>
+  <label>Name<input id="n"></label><label>Owner Gmail<input id="e" type="email" inputmode="email"></label>
+  <label>Tills<input id="t" type="number" value="1" min="1"></label><label>Days paid<input id="d" type="number" value="30" min="1"></label>
+  <button class="pri" id="add">Add restaurant</button><p class="msg">${esc(err)}</p></div>${cards}`;
+  $("out").onclick = () => signOut(auth);
+  $("add").onclick = async () => {
+    const name = $("n").value.trim(), email = $("e").value.trim().toLowerCase(), t = +$("t").value, d = +$("d").value;
+    if (!name || !email.includes("@") || !(t >= 1) || !(d >= 1)) { err = "Fill name, owner Gmail, tills and days."; return viewMain(user); }
+    err = "";
+    try { await setDoc(doc(db, "restaurants", newCode()), { name, ownerEmail: email, tillsAllowed: t, paidUntil: Timestamp.fromMillis(Date.now() + d * DAY), tills: {}, createdAt: Timestamp.now() }); }
+    catch (e) { err = e.message; viewMain(user); }
+  };
+  root.querySelectorAll("button[data-a]").forEach(b => b.onclick = async () => {
+    const r = list.find(x => x.id === b.dataset.id), ref = doc(db, "restaurants", r.id);
+    try {
+      if (b.dataset.a === "30") await updateDoc(ref, { paidUntil: Timestamp.fromMillis(Math.max(Date.now(), r.paidUntil.toMillis()) + 30 * DAY) });
+      if (b.dataset.a === "tp") await updateDoc(ref, { tillsAllowed: r.tillsAllowed + 1 });
+      if (b.dataset.a === "tm") { if (r.tillsAllowed > Object.keys(r.tills || {}).length && r.tillsAllowed > 1) await updateDoc(ref, { tillsAllowed: r.tillsAllowed - 1 }); else alert("Remove a till first, or keep at least 1."); }
+      if (b.dataset.a === "rm" && confirm("Free this till slot?")) await updateDoc(ref, { ["tills." + b.dataset.u]: deleteField() });
+      if (b.dataset.a === "del" && confirm("Delete " + r.name + " and lock all its tills?")) await deleteDoc(ref);
+    } catch (e) { err = e.message; viewMain(user); }
+  });
+}
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  if (!user) return viewLogin();
+  unsub = onSnapshot(collection(db, "restaurants"),
+    s => { list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name)); viewMain(user); },
+    e => { err = "This account is not the admin, or the rules are not published yet. " + e.message; viewLogin(); signOut(auth); });
+});
+</script>
+</body>
+</html>
