@@ -34,6 +34,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-off
 .login .foot{text-align:center;font-size:12px;padding-bottom:6px}
 .bsm{font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--ac);margin:4px 0 0}
 </style>
+<link rel="manifest" href="admin-manifest.json">
+<meta name="theme-color" content="#0f1317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KAQ Admin">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </head>
 <body>
 <main id="app"></main>
