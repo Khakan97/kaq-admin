@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAQ Live Sales</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f8;color:#111}
+header{background:#0e7c7b;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header span{font-size:12px;opacity:.85}
+main{padding:12px;max-width:620px;margin:auto}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.big{font-size:28px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lbl{font-size:12px;color:#666}
+button{padding:11px 16px;border:0;border-radius:8px;background:#0e7c7b;color:#fff;font-size:15px}
+input{padding:10px;font-size:16px;border:1px solid #bbb;border-radius:8px;width:100%;box-sizing:border-box;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td{padding:7px 0;border-bottom:1px solid #eee}
+.muted{color:#777;font-size:13px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><div><b>KAQ Live Sales</b><br><span id="who"></span></div><span id="st"></span></header>
+<main>
+  <div id="login" class="card">
+    <p>Owner ke liye: Google se sign in karein.</p>
+    <button onclick="login()">Sign in with Google</button>
+  </div>
+  <div id="setup" class="card hide">
+    <p>Restaurant code likhein (jaise 6NVVHW5A):</p>
+    <input id="code" placeholder="Restaurant code" autocapitalize="characters">
+    <button onclick="go()">Dashboard kholen</button>
+  </div>
+  <div id="dash" class="hide">
+    <div class="card">
+      <div class="lbl">Aaj ki sale (<span id="day"></span>)</div>
+      <div class="big" id="tot">Rs 0</div>
+      <div class="muted"><span id="cnt">0</span> bills</div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="lbl">Cash</div><b id="cash">Rs 0</b></div>
+      <div class="card"><div class="lbl">Online / Card</div><b id="onl">Rs 0</b></div>
+    </div>
+    <div class="card"><b>Har till ki sale</b><table id="tills"></table></div>
+    <div class="card"><b>Top items</b><table id="items"></table></div>
+    <div class="card"><b>Latest bills</b><table id="bills"></table></div>
+    <button onclick="logout()">Sign out</button>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyB5J7SN3blwNsvfa9niMJl511xBtlcm34M",authDomain:"pos-software-a6d0d.firebaseapp.com",projectId:"pos-software-a6d0d",storageBucket:"pos-software-a6d0d.firebasestorage.app",messagingSenderId:"586672364763",appId:"1:586672364763:web:40fe241dda93bf742880fe"};
+firebase.initializeApp(CFG);
+const auth=firebase.auth(), db=firebase.firestore();
+let unsub=null;
+const $=id=>document.getElementById(id);
+const money=n=>"Rs "+Math.round(n).toLocaleString("en-US");
+const today=()=>new Date().toLocaleDateString("en-CA");
+
+function fill(id,rows){
+  const tb=$(id); tb.textContent="";
+  rows.forEach((r,ri)=>{
+    const tr=document.createElement("tr");
+    r.forEach((v,i)=>{
+      const td=document.createElement("td");
+      td.textContent=v;
+      if(i>0)td.style.textAlign="right";
+      if(ri===0)td.style.fontWeight="700";
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+function render(list){
+  let tot=0,cash=0,onl=0;
+  const tills={},items={};
+  list.forEach(o=>{
+    const t=Number(o.total)||0;
+    tot+=t;
+    const p=o.parts||{[o.pay||"Cash"]:t};
+    Object.keys(p).forEach(k=>{
+      const v=Number(p[k])||0;
+      if(k==="Cash")cash+=v; else onl+=v;
+    });
+    const tn=o.tillName||o.tillId||"Till";
+    tills[tn]=tills[tn]||{n:0,v:0};
+    tills[tn].n++; tills[tn].v+=t;
+    (o.items||[]).forEach(x=>{
+      const k=x.name;
+      items[k]=items[k]||{q:0,v:0};
+      items[k].q+=Number(x.qty)||0;
+      items[k].v+=(Number(x.price)||0)*(Number(x.qty)||0);
+    });
+  });
+  $("tot").textContent=money(tot);
+  $("cnt").textContent=list.length;
+  $("cash").textContent=money(cash);
+  $("onl").textContent=money(onl);
+  fill("tills",[["Till","Bills · Sale"]].concat(Object.keys(tills).map(k=>[k,tills[k].n+" · "+money(tills[k].v)])));
+  fill("items",[["Item","Qty · Sale"]].concat(Object.entries(items).sort((a,b)=>b[1].v-a[1].v).slice(0,8).map(([k,v])=>[k,v.q+" · "+money(v.v)])));
+  const recent=list.slice().sort((a,b)=>(b.syncedAt||0)-(a.syncedAt||0)).slice(0,15);
+  fill("bills",[["Bill","Amount"]].concat(recent.map(o=>[(o.tillName||"")+" #"+o.id,money(Number(o.total)||0)])));
+}
+
+function login(){
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message));
+}
+function logout(){
+  if(unsub)unsub();
+  auth.signOut();
+}
+function go(){
+  const c=$("code").value.trim().toUpperCase();
+  if(!c){alert("Restaurant code likhein");return;}
+  localStorage.setItem("kaqcode",c);
+  $("setup").classList.add("hide");
+  $("dash").classList.remove("hide");
+  $("day").textContent=today();
+  if(unsub)unsub();
+  $("st").textContent="Connecting...";
+  unsub=db.collection("restaurants").doc(c).collection("orders")
+    .where("date","==",today())
+    .onSnapshot(snap=>{
+      render(snap.docs.map(d=>d.data()));
+      $("st").textContent="Live";
+    },err=>{
+      $("st").textContent="Error";
+      alert("Data nahi aa raha: "+err.message);
+    });
+}
+auth.onAuthStateChanged(u=>{
+  $("login").classList.toggle("hide",!!u);
+  $("setup").classList.toggle("hide",!u);
+  $("dash").classList.add("hide");
+  $("who").textContent=u?u.email:"";
+  if(u){
+    const c=(new URLSearchParams(location.search).get("code")||localStorage.getItem("kaqcode")||"").trim();
+    if(c){$("code").value=c;go();}
+  }
+});
+</script>
+</body>
+</html>
