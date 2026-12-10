@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KAQ Tech - Live Sales</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KAQ Sales">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#0f1317;--card:#161b21;--line:#252d37;--accent:#7db7d6;--txt:#e8edf2;--muted:#8793a3;--green:#5bd39a;--btn:#3d7fa6}
 *{box-sizing:border-box}
@@ -155,7 +161,7 @@ function tg(h){
   h.classList.toggle("closed",t.classList.contains("hide"));
 }
 function login(){
-  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message));
+  auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message));
 }
 function logout(){
   if(unsub)unsub();
@@ -184,6 +190,8 @@ function go(){
       alert("Could not load data: "+err.message);
     });
 }
+auth.getRedirectResult().catch(e=>alert("Sign-in error: "+e.message));
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 auth.onAuthStateChanged(u=>{
   if(!u){show("login");return;}
   const c=(new URLSearchParams(location.search).get("code")||localStorage.getItem("kaqcode")||"").trim();
