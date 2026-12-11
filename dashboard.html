@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KAQ Tech - Live Sales</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KAQ Sales">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0d1419;--card:#152029;--line:#213038;--tx:#eaf2f5;--mu:#8ea3ae;--ac:#14b8a6;--ok:#34d399;--warn:#f5b642}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 36px}
+.hide{display:none!important}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.rname{font-size:26px;font-weight:800;letter-spacing:.2px;line-height:1.15}
+.rsub{margin-top:6px;font-size:11px;font-weight:700;letter-spacing:3px;color:var(--ac)}
+.live{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(52,211,153,.12);color:var(--ok);font-size:12px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+.live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.12);transition:transform .15s,border-color .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.lbl{font-size:12px;color:var(--mu);letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.hero{background:linear-gradient(135deg,#17303a 0%,#152029 60%)}
+.big{font-size:40px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+.muted{color:var(--mu);font-size:13px;margin-top:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.val{font-size:22px;font-weight:800;margin-top:8px}
+.sec{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--ac);text-transform:uppercase;margin:0 0 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row b{font-weight:700}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),#5eead4);border-radius:99px}
+.rank{width:26px;height:26px;border-radius:8px;background:var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ac);margin-right:10px;flex:0 0 26px}
+.item{display:flex;align-items:center;flex:1;min-width:0}
+.item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--mu);font-size:14px;padding:8px 0}
+button{font:inherit;cursor:pointer}
+.out{width:100%;padding:15px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--tx);font-size:15px;font-weight:700;transition:transform .15s,border-color .15s}
+.out:hover{transform:translateY(-1px);border-color:var(--ac)}
+.login{max-width:420px;margin:12vh auto 0;text-align:center}
+.loginbtn{width:100%;padding:15px;border:0;border-radius:14px;background:#fff;color:#111;font-size:16px;font-weight:800;margin-top:14px}
+.foot{text-align:center;color:var(--mu);font-size:12px;margin-top:6px}
+@media(min-width:760px){
+ .grid{grid-template-columns:1.25fr 1fr}
+ .span2{grid-column:1/-1}
+ .big{font-size:52px}
+ .rname{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Sign-in screen -->
+  <div id="login" class="login hide">
+    <div class="rsub" style="margin-bottom:14px">KAQ TECH</div>
+    <div class="card">
+      <div class="rname" style="font-size:22px">Owner Dashboard</div>
+      <p class="muted">Sign in with the owner Gmail to see live sales.</p>
+      <button class="loginbtn" onclick="login()">Sign in with Google</button>
+    </div>
+  </div>
+
+  <!-- Restaurant code screen -->
+  <div id="setup" class="login hide">
+    <div class="rsub" style="margin-bottom:14px">KAQ TECH</div>
+    <div class="card">
+      <div class="rname" style="font-size:22px">Restaurant Code</div>
+      <p class="muted">Enter your restaurant code to open the dashboard.</p>
+      <input id="code" placeholder="6NVVHW5A" autocapitalize="characters" maxlength="12"
+        style="width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0e1216;color:var(--tx);font-size:17px;letter-spacing:2px;text-align:center;text-transform:uppercase">
+      <button class="loginbtn" style="background:var(--ac);color:#06201d" onclick="go()">Open Dashboard</button>
+      <button class="out" style="margin-top:12px" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Live dashboard -->
+  <div id="dash" class="hide">
+    <header>
+      <div>
+        <div class="rname" id="rname">Restaurant</div>
+        <div class="rsub">LIVE SALES DASHBOARD</div>
+      </div>
+      <div class="live" id="st">CONNECTING</div>
+    </header>
+
+    <div class="grid">
+      <div class="card hero span2">
+        <div class="lbl">Today's Sales</div>
+        <div class="big" id="tot">Rs 0</div>
+        <div class="muted"><span id="day"></span> · <span id="cnt">0</span> bills</div>
+      </div>
+
+      <div class="pair">
+        <div class="card"><div class="lbl">Cash</div><div class="val" id="cash">Rs 0</div></div>
+        <div class="card"><div class="lbl">Online / Card</div><div class="val" id="onl">Rs 0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="sec">Sales by till</div>
+        <div id="tills"><div class="empty">No sales yet today</div></div>
+      </div>
+
+      <div class="card">
+        <div class="sec">Top items</div>
+        <div id="items"><div class="empty">No sales yet today</div></div>
+      </div>
+
+      <div class="card span2">
+        <div class="sec">Latest bills</div>
+        <div id="bills"><div class="empty">No sales yet today</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px">
+      <button class="out" onclick="logout()">Sign Out</button>
+      <div class="foot" style="margin-top:14px">Powered by KAQ Tech</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyB5J7SN3blwNsvfa9niMJl511xBtlcm34M",authDomain:"pos-software-a6d0d.firebaseapp.com",projectId:"pos-software-a6d0d",storageBucket:"pos-software-a6d0d.firebasestorage.app",messagingSenderId:"586672364763",appId:"1:586672364763:web:40fe241dda93bf742880fe"};
+firebase.initializeApp(CFG);
+const auth=firebase.auth(), db=firebase.firestore();
+let unsub=null;
+const $=id=>document.getElementById(id);
+const money=n=>"Rs "+Math.round(n).toLocaleString("en-US");
+const today=()=>new Date().toLocaleDateString("en-CA");
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function show(which){["login","setup","dash"].forEach(k=>$(k).classList.toggle("hide",k!==which));}
+function login(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message));}
+function logout(){if(unsub)unsub();localStorage.removeItem("kaqcode");auth.signOut();}
+
+function fillList(id,rows,empty){
+  const box=$(id);
+  if(!rows.length){box.innerHTML='<div class="empty">'+empty+'</div>';return;}
+  box.innerHTML=rows.map(r=>r).join("");
+}
+
+function render(list){
+  let tot=0,cash=0,onl=0;
+  const tills={},items={};
+  list.forEach(o=>{
+    const t=Number(o.total)||0; tot+=t;
+    const p=o.parts||{[o.pay||"Cash"]:t};
+    Object.keys(p).forEach(k=>{const v=Number(p[k])||0; if(k==="Cash")cash+=v; else onl+=v;});
+    const tn=o.tillName||o.tillId||"Till";
+    tills[tn]=tills[tn]||{n:0,v:0}; tills[tn].n++; tills[tn].v+=t;
+    (o.items||[]).forEach(x=>{
+      const k=x.name; items[k]=items[k]||{q:0,v:0};
+      items[k].q+=Number(x.qty)||0; items[k].v+=(Number(x.price)||0)*(Number(x.qty)||0);
+    });
+  });
+  $("tot").textContent=money(tot);
+  $("cnt").textContent=list.length;
+  $("cash").textContent=money(cash);
+  $("onl").textContent=money(onl);
+
+  const tEntries=Object.entries(tills).sort((a,b)=>b[1].v-a[1].v);
+  const maxV=tEntries.length?tEntries[0][1].v:1;
+  fillList("tills",tEntries.map(([k,v])=>
+    '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>'+esc(k)+'</span><b>'+money(v.v)+'</b></div>'+
+    '<div class="bar"><i style="width:'+Math.max(4,Math.round(v.v/maxV*100))+'%"></i></div><div class="muted" style="margin-top:4px">'+v.n+' bills</div></div>'
+  ),"No sales yet today");
+
+  const iEntries=Object.entries(items).sort((a,b)=>b[1].v-a[1].v).slice(0,5);
+  fillList("items",iEntries.map(([k,v],i)=>
+    '<div class="row"><div class="item"><span class="rank">'+(i+1)+'</span><span>'+esc(k)+'</span></div><div style="text-align:right;white-space:nowrap"><b>'+money(v.v)+'</b><div class="muted">'+v.q+' sold</div></div></div>'
+  ),"No sales yet today");
+
+  const recent=list.slice().sort((a,b)=>(b.syncedAt||0)-(a.syncedAt||0)).slice(0,10);
+  fillList("bills",recent.map(o=>
+    '<div class="row"><div><b>'+esc(o.tillName||"Till")+'</b> <span class="muted">#'+esc(o.id)+'</span><div class="muted">'+esc(o.time||"")+'</div></div><b>'+money(Number(o.total)||0)+'</b></div>'
+  ),"No sales yet today");
+}
+
+function go(){
+  const c=$("code").value.trim().toUpperCase();
+  if(!c){alert("Please enter a restaurant code");return;}
+  localStorage.setItem("kaqcode",c);
+  $("day").textContent=today();
+  show("dash");
+  $("st").textContent="CONNECTING";
+  db.collection("restaurants").doc(c).get().then(d=>{
+    $("rname").textContent=(d.exists&&d.data().name)?d.data().name:c;
+  }).catch(()=>{$("rname").textContent=c;});
+  if(unsub)unsub();
+  unsub=db.collection("restaurants").doc(c).collection("orders")
+    .where("date","==",today())
+    .onSnapshot(snap=>{render(snap.docs.map(d=>d.data()));$("st").textContent="LIVE";},
+    err=>{$("st").textContent="ERROR";alert("Could not load data: "+err.message);});
+}
+
+auth.onAuthStateChanged(u=>{
+  if(!u){show("login");return;}
+  const c=(new URLSearchParams(location.search).get("code")||localStorage.getItem("kaqcode")||"").trim();
+  if(c){$("code").value=c;go();}
+  else show("setup");
+});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+</script>
+</body>
+</html>
