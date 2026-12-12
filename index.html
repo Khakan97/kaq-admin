@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KAQ Tech - Admin Console</title>
+<meta name="theme-color" content="#0d1419">
+<style>
+:root{--bg:#0a0f13;--side:#0f171d;--card:#1a2430;--line:#26343f;--tx:#eaf2f5;--mu:#9aa8b5;--ac:#14b8a6;--ok:#34d399;--warn:#f5b642;--bad:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit}
+.hide{display:none!important}
+.app{display:flex;min-height:100vh;align-items:stretch}
+aside{width:228px;flex:0 0 228px;background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.logo{font-size:17px;font-weight:800;letter-spacing:4px;color:var(--ac);padding:0 8px}
+.sub{font-size:11px;letter-spacing:2px;color:var(--mu);padding:0 8px 18px}
+.nav{padding:11px 14px;border-radius:12px;color:var(--mu);font-weight:600;font-size:15px;border:0;background:transparent;text-align:left;transition:background .15s,color .15s,transform .15s}
+.nav:hover{background:var(--card);color:var(--tx);transform:translateX(2px)}
+.nav.on{background:linear-gradient(90deg,var(--ac),#2dd4bf);color:#06201d}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+.who{font-size:12px;color:var(--mu);padding:0 8px 10px;word-break:break-all}
+.out{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font-weight:700;cursor:pointer}
+.out:hover{border-color:var(--ac)}
+main{flex:1;min-width:0;padding:22px 26px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.search{flex:1;max-width:420px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px}
+.search:focus{outline:none;border-color:var(--ac)}
+.date{font-size:13px;color:var(--mu)}
+.addbtn{padding:12px 18px;border-radius:12px;border:0;background:var(--ac);color:#06201d;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.addbtn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(20,184,166,.3)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 10px 22px rgba(0,0,0,.22)}
+.lbl{font-size:12px;color:var(--mu);letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.num{font-size:26px;font-weight:800;margin-top:8px}
+.list{display:grid;gap:12px}
+.r{display:grid;grid-template-columns:1.6fr 1fr 1.2fr .6fr .9fr 1fr;gap:12px;align-items:center}
+.rh{font-size:11px;color:var(--mu);letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:0 16px}
+.name{font-weight:800;font-size:15px}
+.mail{font-size:13px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code{font-family:ui-monospace,Menlo,monospace;color:var(--ac);font-weight:700;letter-spacing:1px;cursor:pointer;background:transparent;border:0;padding:0;text-align:left}
+.pill{display:inline-block;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800}
+.pill.ok{background:rgba(52,211,153,.14);color:var(--ok)}
+.pill.warn{background:rgba(245,182,66,.14);color:var(--warn)}
+.pill.bad{background:rgba(248,113,113,.14);color:var(--bad)}
+.pill.mu{background:var(--line);color:var(--mu)}
+.empty{color:var(--mu);padding:24px;text-align:center}
+.gate{width:100%;max-width:420px;min-height:100vh;margin:0 auto;padding:20px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.gate .card{padding:26px}
+.bigbtn{width:100%;padding:15px;border-radius:14px;border:0;background:#fff;color:#111;font-weight:800;font-size:16px;margin-top:14px;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.box h3{margin:0 0 14px;font-size:19px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:12px;color:var(--mu);letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.f input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0e1216;color:var(--tx);font-size:15px}
+.f input:focus{outline:none;border-color:var(--ac)}
+.row2{display:flex;gap:10px;margin-top:16px}
+.row2 button{flex:1;padding:13px;border-radius:12px;font-weight:800;cursor:pointer;border:0}
+.cancel{background:var(--line);color:var(--tx)}
+.save{background:var(--ac);color:#06201d}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+@media(max-width:900px){
+ .app{flex-direction:column}
+ aside{width:100%;flex:none;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px;gap:8px;position:static}
+ .app{min-height:0}
+ .logo{font-size:15px}.sub{display:none}
+ .nav{padding:8px 12px;font-size:14px}
+ .side-foot{margin:0 0 0 auto;border:0;padding:0;display:flex;align-items:center;gap:8px}
+ .who{display:none}
+ main{padding:16px 14px 40px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .rh{display:none}
+ .r{grid-template-columns:1fr 1fr;gap:6px 12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+ .r .name{grid-column:1/-1;font-size:17px}
+ .r .mail{grid-column:1/-1}
+}
+
+.sech{font-size:14px;font-weight:800;letter-spacing:1px;color:var(--ac);text-transform:uppercase;margin-bottom:10px}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:800;letter-spacing:3px;color:var(--ac);padding:16px;border:1px dashed var(--ac);border-radius:12px;text-align:center;margin:8px 0;user-select:all}
+.hrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.hrow:last-child{border-bottom:0}
+.hrow b{color:var(--ac);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
+
+/* Admin sign-in: dark, blurred teal glow behind the card */
+body:has(#gate:not(.hide)){background:#0a0f13}
+body:has(#gate:not(.hide))::before{content:"";position:fixed;inset:-15%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 25% 35%,rgba(20,184,166,.38),transparent 42%),radial-gradient(circle at 78% 72%,rgba(20,184,166,.22),transparent 46%);
+  filter:blur(70px)}
+#gate{position:relative;z-index:1}
+
+/* ===== Phone-first, fits the screen, compact controls ===== */
+.addbtn{padding:10px 14px;font-size:14px;border-radius:12px;white-space:nowrap}
+@media(max-width:900px){
+ html,body{overflow-x:hidden}
+ aside{padding:10px 12px;gap:6px;flex-wrap:nowrap;justify-content:space-between;align-items:center;position:static}
+ .logo{font-size:13px;letter-spacing:2.5px;padding:0 4px}
+ .nav{padding:7px 10px;font-size:13px;white-space:nowrap}
+ .side-foot{margin:0;border:0;padding:0}
+ .out{padding:7px 12px;font-size:12px;width:auto;white-space:nowrap}
+ main{padding:12px 12px 28px}
+ .top{flex-wrap:wrap;gap:8px;margin-bottom:12px}
+ .search{flex:1 1 100%;max-width:none;padding:10px 12px;font-size:14px}
+ .date{display:none}
+ .addbtn{width:100%;padding:11px 12px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ .card{padding:12px}
+ .lbl{font-size:10px;letter-spacing:.6px}
+ .num{font-size:20px;margin-top:4px}
+ .list{gap:10px}
+ .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;padding:12px}
+ .r .name{font-size:15px}
+ .mail{font-size:12px}
+ .code{font-size:13px}
+ .pill{font-size:11px;padding:4px 9px}
+}
+@media(max-width:380px){
+ .logo{display:none}
+ .nav{padding:6px 8px;font-size:12px}
+ .stats{grid-template-columns:1fr 1fr}
+}
+
+.stcell{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.del{padding:6px 12px;border-radius:10px;border:1px solid rgba(248,113,113,.45);background:transparent;color:#f87171;font-weight:700;font-size:12px;cursor:pointer;transition:background .15s,transform .15s}
+.del:hover{background:rgba(248,113,113,.12);transform:translateY(-1px)}
+
+/* ===== Mobile: fits the screen, KAQ tag on top, tabs, plus icon ===== */
+@media(max-width:900px){
+ html,body{height:100%;overflow:hidden}
+ .app{height:100vh;height:100dvh;flex-direction:column;min-height:0}
+ aside{flex:0 0 auto;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:12px 12px 10px;border-right:0;border-bottom:1px solid var(--line)}
+ .logo{flex:1 1 100%;text-align:center;font-size:16px;letter-spacing:4px;white-space:nowrap;padding:0}
+ .sub{display:none}
+ .nav{flex:1 1 0;text-align:center;padding:9px 8px;font-size:13px;white-space:nowrap}
+ .side-foot{flex:0 0 auto;display:flex;align-items:center;margin:0 0 0 auto}
+ .who{display:none}
+ .out{padding:6px 10px;font-size:11px;width:auto}
+ main{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 12px 16px}
+ .top{justify-content:flex-end;margin-bottom:12px;gap:0}
+ .date{display:none}
+ .addbtn{width:46px;height:46px;padding:0;border-radius:50%;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(20,184,166,.3)}
+ .stats{gap:8px;margin-bottom:12px}
+ .card{padding:12px}
+ .num{font-size:20px}
+ .list{gap:10px}
+}
+
+/* ===== Admin header: same visual weight as the owner dashboard ===== */
+.apill{display:none}
+@media(max-width:900px){
+ aside{gap:10px;padding:16px 16px 12px}
+ .logo{order:0;flex:1 1 auto;font-size:28px;letter-spacing:7px;text-align:left;color:#14b8a6;text-shadow:0 0 24px rgba(20,184,166,.35)}
+ .apill{display:inline-flex;align-items:center;order:1;flex:0 0 auto;padding:8px 14px;border-radius:999px;background:rgba(52,211,153,.12);color:#34d399;font-size:12px;font-weight:800;letter-spacing:1.5px}
+ .sub{display:block;order:2;flex:1 1 100%;text-align:left;font-size:11px;letter-spacing:4px;color:#9aa8b5;margin:-4px 0 4px}
+ .nav{order:3;flex:1 1 0;padding:12px 10px;font-size:15px;border-radius:14px}
+ .side-foot{order:4;flex:0 0 auto;margin-left:auto}
+ .out{padding:9px 14px;font-size:13px;border-radius:12px}
+ .stats{gap:10px}
+ .card{padding:14px;border-radius:18px}
+ .lbl{font-size:11px}
+ .num{font-size:28px}
+ .r .name{font-size:17px}
+ .mail{font-size:13px}
+ .code{font-size:14px}
+ .pill{font-size:12px}
+ .addbtn{width:56px;height:56px;font-size:30px}
+}
+
+/* Tabs slightly smaller on phones */
+@media(max-width:900px){
+ .nav{padding:8px 10px;font-size:13px;border-radius:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- Sign-in / access gate -->
+<div id="gate" class="gate hide">
+  <div class="card">
+    <div class="logo" style="font-size:18px">KAQ TECH</div>
+    <div class="sub" style="padding:6px 0 0">Admin Console</div>
+    <p class="note" id="gatetxt" style="font-size:14px;color:var(--mu);margin:14px 0 0">Sign in with the admin Gmail to continue.</p>
+    <button class="bigbtn" id="gatebtn" onclick="login()">Sign in with Google</button>
+  </div>
+</div>
+
+<!-- Console -->
+<div id="app" class="app hide">
+  <aside>
+    <div class="logo">KAQ TECH</div>
+    <div class="sub">Admin Console</div>
+    <button class="nav on" id="navRest" onclick="setView('rest')">Restaurants</button>
+    <button class="nav" id="navAct" onclick="setView('act')">Activation codes</button>
+    <span class="apill">&#9679; ADMIN</span>
+    <div class="side-foot">
+      <div class="who" id="who"></div>
+      <button class="out" onclick="logout()">Log out</button>
+    </div>
+  </aside>
+
+  <main><div id="viewRest">
+    <div class="top">
+      
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="date" id="now"></div>
+        <button class="addbtn" onclick="openAdd()" aria-label="Add restaurant">+</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card"><div class="lbl">Total restaurants</div><div class="num" id="s1">0</div></div>
+      <div class="card"><div class="lbl">Active</div><div class="num" id="s2">0</div></div>
+      <div class="card"><div class="lbl">Expiring in 7 days</div><div class="num" id="s3" style="color:var(--warn)">0</div></div>
+      <div class="card"><div class="lbl">Total tills</div><div class="num" id="s4">0</div></div>
+    </div>
+
+    <div class="rh r" style="margin-bottom:8px">
+      <div>Restaurant</div><div>Code</div><div>Owner</div><div>Tills</div><div>Plan ends</div><div>Status</div>
+    </div>
+    <div class="list" id="list"><div class="empty">Loading...</div></div>
+  </div>
+    <div id="viewAct" class="hide">
+      <div class="card" style="max-width:560px">
+        <div class="sech">Generate activation code</div>
+        <p class="note">Ask the PC for the Machine ID shown on its activation screen (for example 3TMN-GD52).</p>
+        <div class="f"><label>Machine ID</label><input id="amid" placeholder="3TMN-GD52" autocapitalize="characters" maxlength="9"></div>
+        <div class="f"><label>Valid for (days from today)</label><input id="adays" type="number" min="1" max="3650" value="30"></div>
+        <button class="addbtn" style="width:100%" onclick="genAct()">Generate code</button>
+        <div id="aout" class="hide" style="margin-top:16px">
+          <div class="lbl">Activation code</div>
+          <div class="codebox" id="acode"></div>
+          <div class="note" id="ainfo"></div>
+          <button class="out" style="margin-top:10px" onclick="copyAct()">Copy code</button>
+        </div>
+      </div>
+      <div class="card" style="max-width:560px;margin-top:16px">
+        <div class="sech">Recent codes (saved on this device)</div>
+        <div id="ahist"><div class="empty">No codes yet</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add restaurant sheet -->
+<div id="sheet" class="sheet hide" onclick="if(event.target===this)closeAdd()">
+  <div class="box">
+    <h3>Add restaurant</h3>
+    <div class="f"><label>Restaurant name</label><input id="nname" placeholder="e.g. Qazi Restro"></div>
+    <div class="f"><label>Owner Gmail</label><input id="nmail" placeholder="owner@gmail.com" type="email"></div>
+    <div class="f"><label>Number of tills</label><input id="ntills" type="number" min="1" max="20" value="1"></div>
+    <div class="f"><label>Plan length (days)</label><input id="ndays" type="number" min="1" max="3650" value="30"></div>
+    <div class="note">A restaurant code is created automatically, for example 6NVVHW5A.</div>
+    <div class="row2">
+      <button class="cancel" onclick="closeAdd()">Cancel</button>
+      <button class="save" onclick="addRestaurant()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyB5J7SN3blwNsvfa9niMJl511xBtlcm34M",authDomain:"pos-software-a6d0d.firebaseapp.com",projectId:"pos-software-a6d0d",storageBucket:"pos-software-a6d0d.firebasestorage.app",messagingSenderId:"586672364763",appId:"1:586672364763:web:40fe241dda93bf742880fe"};
+const ADMIN="qazisahab97@gmail.com";
+firebase.initializeApp(CFG);
+const auth=firebase.auth(), db=firebase.firestore();
+const $=id=>document.getElementById(id);
+const todayS=()=>new Date().toLocaleDateString("en-CA");
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toDateStr(v){
+  if(v==null||v==="")return null;
+  if(typeof v==="string")return /^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):null;
+  if(typeof v.toDate==="function"){return v.toDate().toLocaleDateString("en-CA")}
+  if(v.seconds!=null){return new Date(v.seconds*1000).toLocaleDateString("en-CA")}
+  return null;
+}
+function fmtVal(v){
+  if(v==null||v==="")return "-";
+  if(typeof v==="number"||typeof v==="string")return String(v);
+  if(typeof v==="object"){
+    if(typeof v.toDate==="function"||v.seconds!=null)return toDateStr(v)||"-";
+    const n=Object.values(v).find(x=>typeof x==="number");
+    return n!=null?String(n):"-";
+  }
+  return "-";
+}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")}
+function daysLeft(s){if(!s)return null;const a=new Date(s+"T00:00:00"),b=new Date(todayS()+"T00:00:00");return Math.round((a-b)/86400000)}
+function statusOf(s){const d=daysLeft(s);if(d===null)return["Unknown","mu"];if(d<0)return["Expired","bad"];if(d<=7)return["Expiring","warn"];return["Active","ok"]}
+function genCode(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+let rows=[],unsub=null;
+
+function login(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message));}
+function logout(){if(unsub){unsub();unsub=null}auth.signOut();}
+
+function showGate(msg,btnText,btnFn){
+  $("app").classList.add("hide");$("gate").classList.remove("hide");
+  $("gatetxt").textContent=msg;$("gatebtn").textContent=btnText;$("gatebtn").onclick=btnFn;
+}
+
+auth.onAuthStateChanged(u=>{
+  if(!u){showGate("Sign in with the admin Gmail to continue.","Sign in with Google",login);return;}
+  if(u.email!==ADMIN){showGate("This account is not an admin account ("+u.email+").","Sign out",logout);return;}
+  $("gate").classList.add("hide");$("app").classList.remove("hide");
+  $("who").textContent=u.email;
+  if(!unsub){
+    unsub=db.collection("restaurants").onSnapshot(snap=>{
+      rows=snap.docs.map(d=>Object.assign({code:d.id},d.data()));
+      draw();
+    },err=>{$("list").innerHTML='<div class="empty">Could not load: '+esc(err.message)+'</div>'});
+  }
+});
+
+function draw(){
+  const q="";
+  let active=0,exp=0,tills=0;
+  rows.forEach(r=>{
+    const st=statusOf(toDateStr(r.paidUntil))[0];
+    if(st==="Active"||st==="Expiring")active++;
+    if(st==="Expiring")exp++;
+    const tn=Number(fmtVal(r.tills));tills+=isNaN(tn)?0:tn;
+  });
+  $("s1").textContent=rows.length;$("s2").textContent=active;
+  $("s3").textContent=exp;$("s4").textContent=tills;
+
+  const shown=rows.filter(r=>!q||[r.name,r.code,r.ownerEmail].join(" ").toLowerCase().includes(q));
+  if(!shown.length){$("list").innerHTML='<div class="empty">No restaurants found</div>';return;}
+  $("list").innerHTML=shown.map(r=>{
+    const plan=toDateStr(r.paidUntil);const [label,cls]=statusOf(plan);
+    return '<div class="card r">'+
+      '<div><div class="name">'+esc(r.name||"Unnamed")+'</div></div>'+
+      '<div><button class="code" onclick="copyCode(\''+esc(r.code)+'\')" title="Copy code">'+esc(r.code)+'</button></div>'+
+      '<div class="mail">'+esc(r.ownerEmail||"-")+'</div>'+
+      '<div>'+esc(fmtVal(r.tills))+'</div>'+
+      '<div>'+esc(plan||"-")+'</div>'+
+      '<div class="stcell"><span class="pill '+cls+'">'+label+'</span><button class="del" onclick="delRest(\''+esc(r.code)+'\')">Delete</button></div>'+
+    '</div>';
+  }).join("");
+}
+
+async function delRest(code){
+  const r=rows.find(x=>x.code===code);
+  const name=r?(r.name||code):code;
+  const typed=prompt("Delete "+name+" permanently?\nType the restaurant code to confirm: "+code);
+  if(typed===null)return;
+  if(typed.trim().toUpperCase()!==code){alert("Code did not match. Nothing was deleted.");return;}
+  try{
+    await db.collection("restaurants").doc(code).delete();
+    alert("Deleted: "+name);
+  }catch(e){alert("Could not delete: "+e.message);}
+}
+function copyCode(c){
+  if(navigator.clipboard){navigator.clipboard.writeText(c).then(()=>alert("Copied: "+c)).catch(()=>prompt("Copy code:",c));}
+  else prompt("Copy code:",c);
+}
+
+function openAdd(){$("sheet").classList.remove("hide");$("nname").focus();}
+function closeAdd(){$("sheet").classList.add("hide");}
+
+async function addRestaurant(){
+  const name=$("nname").value.trim(), mail=$("nmail").value.trim().toLowerCase();
+  const tills=parseInt($("ntills").value,10), days=parseInt($("ndays").value,10);
+  if(!name){alert("Please enter the restaurant name");return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){alert("Please enter a valid owner Gmail");return;}
+  if(!(tills>=1&&tills<=20)){alert("Tills must be between 1 and 20");return;}
+  if(!(days>=1&&days<=3650)){alert("Plan days must be between 1 and 3650");return;}
+  let code="",tries=0;
+  do{code=genCode();tries++;}while((await db.collection("restaurants").doc(code).get()).exists&&tries<5);
+  try{
+    await db.collection("restaurants").doc(code).set({
+      name:name,ownerEmail:mail,tills:tills,paidUntil:addDays(days),
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $("nname").value="";$("nmail").value="";$("ntills").value="1";$("ndays").value="30";
+    closeAdd();
+    alert("Restaurant created.\nCode: "+code+"\nGive this code to the owner.");
+  }catch(e){alert("Could not create: "+e.message);}
+}
+
+
+/* ===== Activation codes (must match license.js exactly) ===== */
+const SECRET_HEX="f80f781a7b758191aac7321932938d9cbce0a5d9145c4bfd1a14ad7c7db0b6c9";
+const ALPHA="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const EPOCH=Date.UTC(2025,0,1), DAYMS=86400000;
+function hexBytes(h){return Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)))}
+function encB32(buf){let bits=0,val=0,out="";for(const b of buf){val=((val<<8)|b)&0xffffff;bits+=8;while(bits>=5){out+=ALPHA[(val>>(bits-5))&31];bits-=5;val&=(1<<bits)-1;}}if(bits>0)out+=ALPHA[(val<<(5-bits))&31];return out}
+async function hmacSha256(keyBytes,msg){
+  const key=await crypto.subtle.importKey("raw",keyBytes,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(msg)));
+}
+// D = day index since 1 Jan 2025 (UTC) on which the licence ends (inclusive)
+async function makeCode(machine8,D){
+  const mac=await hmacSha256(hexBytes(SECRET_HEX),machine8+":"+D);
+  const b=new Uint8Array(7);
+  b[0]=(D>>8)&255; b[1]=D&255;
+  b.set(mac.subarray(0,5),2);
+  const c=encB32(b);
+  return c.slice(0,4)+"-"+c.slice(4,8)+"-"+c.slice(8,12);
+}
+function cleanMachine(v){return String(v||"").toUpperCase().replace(/[^0-9A-Z]/g,"")}
+function validMachine(m){return m.length===8&&[...m].every(ch=>ALPHA.includes(ch))}
+function setView(v){
+  $("viewRest").classList.toggle("hide",v!=="rest");
+  $("viewAct").classList.toggle("hide",v!=="act");
+  $("navRest").classList.toggle("on",v==="rest");
+  $("navAct").classList.toggle("on",v==="act");
+  if(v==="act")drawHist();
+}
+async function genAct(){
+  const mid=cleanMachine($("amid").value);
+  if(!validMachine(mid)){alert("Machine ID must be 8 characters, for example 3TMN-GD52");return;}
+  const days=parseInt($("adays").value,10);
+  if(!(days>=1&&days<=3650)){alert("Days must be between 1 and 3650");return;}
+  const D=Math.floor((Date.now()-EPOCH)/DAYMS)+days;
+  const code=await makeCode(mid,D);
+  const until=new Date(EPOCH+D*DAYMS).toISOString().slice(0,10);
+  $("acode").textContent=code;
+  $("ainfo").textContent="Machine "+mid.slice(0,4)+"-"+mid.slice(4)+" · valid through "+until;
+  $("aout").classList.remove("hide");
+  const h=JSON.parse(localStorage.getItem("kaqActHist")||"[]");
+  h.unshift({m:mid.slice(0,4)+"-"+mid.slice(4),c:code,u:until,t:new Date().toLocaleString("en-GB")});
+  localStorage.setItem("kaqActHist",JSON.stringify(h.slice(0,30)));
+  drawHist();
+}
+function copyAct(){
+  const c=$("acode").textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(c).then(()=>alert("Copied: "+c)).catch(()=>prompt("Copy code:",c));
+  else prompt("Copy code:",c);
+}
+function drawHist(){
+  const h=JSON.parse(localStorage.getItem("kaqActHist")||"[]");
+  $("ahist").innerHTML=h.length?h.map(x=>'<div class="hrow"><span>'+esc(x.m)+' · until '+esc(x.u)+'</span><b>'+esc(x.c)+'</b></div>').join(""):'<div class="empty">No codes yet</div>';
+}
+
+function tick(){$("now").textContent=new Date().toLocaleString("en-GB",{weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}
+tick();setInterval(tick,30000);
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+</script>
+</body>
+</html>
